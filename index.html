@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Smart City Intelligence System | India</title>
+  <meta name="description" content="AI-powered smart city monitoring for traffic, air quality, and energy across Indian cities." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <header class="header">
+    <div class="header-left">
+      <div class="logo">
+        <div class="logo-icon">🏙️</div>
+        <div class="logo-text">
+          <span class="logo-title">AI Smart City</span>
+          <span class="logo-sub">Intelligence System</span>
+        </div>
+      </div>
+    </div>
+    <div class="header-center">
+      <div class="city-selector-wrap">
+        <span>📍</span>
+        <select id="citySelect" class="city-select" aria-label="Select city">
+          <option value="delhi">Delhi</option>
+          <option value="mumbai">Mumbai</option>
+          <option value="bangalore">Bangalore</option>
+        </select>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="live-clock-wrap">
+        <div id="live-clock" class="live-clock">--:--:--</div>
+        <div id="live-date" class="live-date">---</div>
+      </div>
+      <div class="live-badge">
+        <span class="pulse-ring"></span>
+        <span class="pulse-dot-inner"></span>
+        <span class="live-label">LIVE</span>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tab-nav" role="navigation">
+    <button class="tab-btn active" data-tab="overview" id="tab-btn-overview"><span class="tab-icon">📊</span> Overview</button>
+    <button class="tab-btn" data-tab="traffic" id="tab-btn-traffic"><span class="tab-icon">🚦</span> Traffic</button>
+    <button class="tab-btn" data-tab="aqi" id="tab-btn-aqi"><span class="tab-icon">🌬️</span> Air Quality</button>
+    <button class="tab-btn" data-tab="energy" id="tab-btn-energy"><span class="tab-icon">⚡</span> Energy</button>
+  </nav>
+
+  <div class="pipeline-bar">
+    <div class="pipeline-left">
+      <span class="pipeline-dot"></span>
+      <span>Data Pipeline: <strong id="pipeline-status">Active</strong></span>
+      <span class="pipeline-sep">·</span>
+      <span id="last-update">Connecting...</span>
+      <span class="pipeline-sep">·</span>
+      <span id="backend-status" style="font-size:11px;font-weight:600;">○ Connecting...</span>
+    </div>
+    <div class="pipeline-sources">
+      <span class="source-badge">🚦 Traffic Sensors</span>
+      <span class="source-badge">🌬️ AQI Stations</span>
+      <span class="source-badge">⚡ Grid Monitors</span>
+      <span class="source-badge">🛰️ Satellite Feed</span>
+    </div>
+  </div>
+
+  <main class="main-content">
+
+    <!-- OVERVIEW TAB -->
+    <div id="tab-overview" class="tab-content active">
+      <div class="kpi-grid">
+        <div class="kpi-card kpi-traffic">
+          <div class="kpi-top">
+            <div class="kpi-icon-wrap">🚦</div>
+            <div class="kpi-meta">
+              <span class="kpi-label">Traffic Status</span>
+              <span class="kpi-sublabel" id="kpi-city-traffic">Delhi</span>
+            </div>
+            <div class="kpi-badge" id="kpi-traffic-badge">Medium</div>
+          </div>
+          <div class="kpi-value" id="kpi-traffic-value">--</div>
+          <div class="kpi-unit">Congestion Index</div>
+          <canvas id="sparkline-traffic" class="sparkline" height="55"></canvas>
+          <div class="kpi-trend" id="kpi-traffic-trend">Loading...</div>
+        </div>
+
+        <div class="kpi-card kpi-aqi">
+          <div class="kpi-top">
+            <div class="kpi-icon-wrap">🌬️</div>
+            <div class="kpi-meta">
+              <span class="kpi-label">Air Quality Index</span>
+              <span class="kpi-sublabel" id="kpi-city-aqi">Delhi</span>
+            </div>
+            <div class="kpi-badge" id="kpi-aqi-badge">Moderate</div>
+          </div>
+          <div class="kpi-value" id="kpi-aqi-value">--</div>
+          <div class="kpi-unit">AQI Level</div>
+          <canvas id="sparkline-aqi" class="sparkline" height="55"></canvas>
+          <div class="kpi-trend" id="kpi-aqi-trend">Loading...</div>
+        </div>
+
+        <div class="kpi-card kpi-energy">
+          <div class="kpi-top">
+            <div class="kpi-icon-wrap">⚡</div>
+            <div class="kpi-meta">
+              <span class="kpi-label">Energy Usage</span>
+              <span class="kpi-sublabel" id="kpi-city-energy">Delhi</span>
+            </div>
+            <div class="kpi-badge" id="kpi-energy-badge">Normal</div>
+          </div>
+          <div class="kpi-value" id="kpi-energy-value">--</div>
+          <div class="kpi-unit">Megawatts (MW)</div>
+          <canvas id="sparkline-energy" class="sparkline" height="55"></canvas>
+          <div class="kpi-trend" id="kpi-energy-trend">Loading...</div>
+        </div>
+      </div>
+
+      <div class="two-col-grid">
+        <div class="chart-card">
+          <div class="chart-header">
+            <h3 class="chart-title">Real-Time City Metrics</h3>
+            <span class="badge-live">● LIVE</span>
+          </div>
+          <canvas id="chart-overview" height="200"></canvas>
+        </div>
+        <div class="chart-card">
+          <div class="chart-header">
+            <h3 class="chart-title">Zone Health Overview</h3>
+            <span class="chart-subtag">Auto-refresh</span>
+          </div>
+          <div id="zone-health-grid" class="zone-health-grid"></div>
+        </div>
+      </div>
+
+      <div class="ai-model-panel">
+        <div class="ai-panel-header">
+          <h3>🧠 Hybrid AI Model Status</h3>
+          <span class="inference-badge">Inference Running</span>
+        </div>
+        <div class="model-grid">
+          <div class="model-item">
+            <div class="model-info"><span class="model-name">LSTM</span><span class="model-desc">Temporal pattern recognition</span></div>
+            <div class="model-bar-wrap">
+              <div class="model-bar"><div class="model-fill lstm-fill" id="lstm-bar" style="width:87%"></div></div>
+              <span class="model-pct" id="lstm-pct">87%</span>
+            </div>
+          </div>
+          <div class="model-item">
+            <div class="model-info"><span class="model-name">GNN</span><span class="model-desc">Spatial graph analysis</span></div>
+            <div class="model-bar-wrap">
+              <div class="model-bar"><div class="model-fill gnn-fill" id="gnn-bar" style="width:79%"></div></div>
+              <span class="model-pct" id="gnn-pct">79%</span>
+            </div>
+          </div>
+          <div class="model-item">
+            <div class="model-info"><span class="model-name">Ensemble</span><span class="model-desc">Hybrid weighted fusion</span></div>
+            <div class="model-bar-wrap">
+              <div class="model-bar"><div class="model-fill ensemble-fill" id="ensemble-bar" style="width:91%"></div></div>
+              <span class="model-pct" id="ensemble-pct">91%</span>
+            </div>
+          </div>
+        </div>
+        <div class="model-footer">
+          <span>🔄 Refresh every <strong>30s</strong></span>
+          <span>📡 <strong>247</strong> sensors active</span>
+          <span>🎯 Avg accuracy: <strong id="avg-accuracy">86.2%</strong></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- TRAFFIC TAB -->
+    <div id="tab-traffic" class="tab-content">
+      <div class="module-layout">
+        <aside class="input-panel">
+          <div class="panel-header">
+            <h3>🔬 Prediction Inputs</h3>
+            <span class="panel-badge">LSTM + GNN</span>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Time of Day</label>
+            <input type="range" id="traffic-time" class="slider" min="0" max="23" value="8" />
+            <div class="slider-labels"><span>12AM</span><span id="traffic-time-display" class="slider-val">08:00</span><span>11PM</span></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Day Type</label>
+            <div class="toggle-group">
+              <button class="toggle-btn active" id="weekday-btn">📅 Weekday</button>
+              <button class="toggle-btn" id="weekend-btn">🏖️ Weekend</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Weather Condition</label>
+            <select id="traffic-weather" class="form-select">
+              <option value="sunny">☀️ Sunny / Clear</option>
+              <option value="cloudy">⛅ Cloudy</option>
+              <option value="rainy">🌧️ Rainy</option>
+              <option value="foggy">🌫️ Dense Fog</option>
+            </select>
+          </div>
+          <div class="pred-card" id="traffic-result-card">
+            <div class="pred-header">Predicted Congestion</div>
+            <div class="pred-big" id="traffic-pred-value">--</div>
+            <div class="pred-badge" id="traffic-pred-badge">--</div>
+            <div class="pred-detail" id="traffic-pred-detail">Enter inputs to predict</div>
+          </div>
+          <div class="form-group" style="margin-top:12px">
+            <label class="form-label">View Mode</label>
+            <div class="toggle-group">
+              <button class="toggle-btn active" id="realtime-btn">📡 Real-time</button>
+              <button class="toggle-btn" id="predicted-btn">🤖 Predicted</button>
+            </div>
+          </div>
+        </aside>
+
+        <div class="charts-panel">
+          <div class="chart-card">
+            <div class="chart-header">
+              <h3 class="chart-title">24-Hour Traffic Forecast</h3>
+              <span class="badge-live">Dynamic</span>
+            </div>
+            <canvas id="chart-traffic-line" height="210"></canvas>
+          </div>
+          <div class="chart-card">
+            <div class="chart-header">
+              <h3 class="chart-title">City Zone Heatmap</h3>
+            </div>
+            <div id="traffic-heatmap" class="traffic-heatmap"></div>
+            <div class="heatmap-legend">
+              <span class="leg-block" style="background:#22C55E"></span><span>Low</span>
+              <span class="leg-block" style="background:#F59E0B"></span><span>Medium</span>
+              <span class="leg-block" style="background:#F97316"></span><span>High</span>
+              <span class="leg-block" style="background:#EF4444"></span><span>Critical</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AQI TAB -->
+    <div id="tab-aqi" class="tab-content">
+      <div class="module-layout">
+        <aside class="input-panel">
+          <div class="panel-header">
+            <h3>🔬 Prediction Inputs</h3>
+            <span class="panel-badge">Hybrid Model</span>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Temperature</label>
+            <input type="range" id="aqi-temp" class="slider" min="15" max="48" value="28" />
+            <div class="slider-labels"><span>15°C</span><span id="aqi-temp-display" class="slider-val">28°C</span><span>48°C</span></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Humidity</label>
+            <input type="range" id="aqi-humidity" class="slider" min="10" max="98" value="55" />
+            <div class="slider-labels"><span>10%</span><span id="aqi-humidity-display" class="slider-val">55%</span><span>98%</span></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Traffic Density</label>
+            <input type="range" id="aqi-traffic-density" class="slider" min="0" max="100" value="60" />
+            <div class="slider-labels"><span>0%</span><span id="aqi-density-display" class="slider-val">60%</span><span>100%</span></div>
+          </div>
+          <div class="pred-card" id="aqi-result-card">
+            <div class="pred-header">Predicted AQI</div>
+            <div class="pred-big" id="aqi-pred-value">--</div>
+            <div class="pred-badge" id="aqi-pred-badge">--</div>
+            <div class="pred-detail" id="aqi-pred-detail">Adjust inputs above</div>
+          </div>
+          <div class="aqi-legend-box">
+            <div class="aqi-leg-title">AQI Scale</div>
+            <div class="aqi-leg-item" style="--c:#22C55E">Good (0–50)</div>
+            <div class="aqi-leg-item" style="--c:#84CC16">Satisfactory (51–100)</div>
+            <div class="aqi-leg-item" style="--c:#EAB308">Moderate (101–200)</div>
+            <div class="aqi-leg-item" style="--c:#F97316">Poor (201–300)</div>
+            <div class="aqi-leg-item" style="--c:#EF4444">Very Poor (301–400)</div>
+            <div class="aqi-leg-item" style="--c:#A855F7">Severe (401–500)</div>
+          </div>
+        </aside>
+
+        <div class="charts-panel">
+          <div class="chart-card gauge-card">
+            <div class="chart-header">
+              <h3 class="chart-title">AQI Gauge Meter</h3>
+              <span id="gauge-cat-badge" class="chart-subtag">--</span>
+            </div>
+            <div class="gauge-wrap">
+              <canvas id="aqi-gauge"></canvas>
+            </div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-header">
+              <h3 class="chart-title">AQI Live Trend</h3>
+              <span class="badge-live">● LIVE</span>
+            </div>
+            <canvas id="chart-aqi-trend" height="210"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ENERGY TAB -->
+    <div id="tab-energy" class="tab-content">
+      <div class="module-layout">
+        <aside class="input-panel">
+          <div class="panel-header">
+            <h3>🔬 Prediction Inputs</h3>
+            <span class="panel-badge">LSTM Model</span>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Time of Day</label>
+            <input type="range" id="energy-time" class="slider" min="0" max="23" value="14" />
+            <div class="slider-labels"><span>12AM</span><span id="energy-time-display" class="slider-val">14:00</span><span>11PM</span></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Season</label>
+            <select id="energy-season" class="form-select">
+              <option value="summer">☀️ Summer (Apr–Jun)</option>
+              <option value="monsoon">🌧️ Monsoon (Jul–Sep)</option>
+              <option value="winter">❄️ Winter (Nov–Feb)</option>
+              <option value="spring">🌸 Spring (Mar)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Population Activity</label>
+            <input type="range" id="energy-activity" class="slider" min="0" max="100" value="70" />
+            <div class="slider-labels"><span>Idle</span><span id="energy-activity-display" class="slider-val">70%</span><span>Max</span></div>
+          </div>
+          <div class="pred-card" id="energy-result-card">
+            <div class="pred-header">Predicted Energy Demand</div>
+            <div class="pred-big" id="energy-pred-value">--</div>
+            <div class="pred-badge" id="energy-pred-badge">--</div>
+            <div class="pred-detail" id="energy-pred-detail">Adjust inputs above</div>
+          </div>
+          <div class="breakdown-panel">
+            <div class="breakdown-title">⚡ Sector Breakdown</div>
+            <div class="breakdown-item"><span>🏭 Industrial</span><span id="energy-industrial">--</span></div>
+            <div class="breakdown-item"><span>🏘️ Residential</span><span id="energy-residential">--</span></div>
+            <div class="breakdown-item"><span>🏢 Commercial</span><span id="energy-commercial">--</span></div>
+            <div class="breakdown-item"><span>🚇 Transport</span><span id="energy-transport">--</span></div>
+          </div>
+        </aside>
+
+        <div class="charts-panel single-col">
+          <div class="chart-card">
+            <div class="chart-header">
+              <h3 class="chart-title">Hourly Energy Forecast — 24h</h3>
+              <div style="display:flex;gap:8px;align-items:center">
+                <span class="chart-subtag" id="energy-peak-badge">Peak: --</span>
+                <span class="badge-live">Dynamic</span>
+              </div>
+            </div>
+            <canvas id="chart-energy-bar" height="270"></canvas>
+          </div>
+          <div class="chart-card">
+            <div class="chart-header">
+              <h3 class="chart-title">Real-Time Energy Stream</h3>
+              <span class="badge-live">● LIVE</span>
+            </div>
+            <canvas id="chart-energy-live" height="140"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <footer class="footer">
+    <span>🇮🇳 AI Smart City Intelligence System</span>
+    <span class="footer-sep">·</span>
+    <span>Powered by Hybrid LSTM + GNN</span>
+    <span class="footer-sep">·</span>
+    <span>Smart City Mission, India</span>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
